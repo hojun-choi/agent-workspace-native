@@ -1,0 +1,146 @@
+name: agent-workspace-portal
+services:
+  bridge:
+    build: ./portal
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    cap_drop: &cap_drop
+      - ALL
+    security_opt: &sec_opt
+      - no-new-privileges:true
+    environment: &bridge_env
+      PORTAL_PORT: "${PORTAL_PORT_INTERNAL:-18790}"
+      TAILSCALE_IP: "${TAILSCALE_IP:?Set TAILSCALE_IP in .env}"
+    command:
+      - python
+      - -m
+      - uvicorn
+      - bridge:app
+      - --host
+      - 127.0.0.1
+      - --port
+      - "${PORTAL_PORT_INTERNAL:-18790}"
+      - --no-proxy-headers
+      - --no-access-log
+    volumes:
+      - "${SECRETS_DIR:-~/.config/agent-secrets}:/private-keys:ro"
+    secrets:
+      - gateway-token
+      - vault-password
+
+  muximux:
+    image: ghcr.io/mescon/muximux:latest
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      MUXIMUX_AUTH_METHOD: none
+      TZ: "${TZ:-Asia/Seoul}"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - export WORKSPACE_GATEWAY_TOKEN="$$(cat /run/secrets/gateway-token)"; exec /docker-entrypoint.sh ./muximux --data /app/data
+    volumes:
+      - ./muximux:/app/data
+    secrets:
+      - gateway-token
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:19140/api/health"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+
+  bridge-tailnet:
+    image: agent-workspace-portal-bridge
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    cap_drop: *cap_drop
+    security_opt: *sec_opt
+    environment: *bridge_env
+    command:
+      - python
+      - -m
+      - uvicorn
+      - bridge:app
+      - --host
+      - "${TAILSCALE_IP:?Set TAILSCALE_IP in .env}"
+      - --port
+      - "${PORTAL_PORT_INTERNAL:-18790}"
+      - --no-proxy-headers
+      - --no-access-log
+    volumes:
+      - "${SECRETS_DIR:-~/.config/agent-secrets}:/private-keys:ro"
+    secrets:
+      - gateway-token
+      - vault-password
+
+  bridge-main:
+    image: agent-workspace-portal-bridge
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    cap_drop: *cap_drop
+    security_opt: *sec_opt
+    environment:
+      PORTAL_PORT: "${PORTAL_PORT:-18780}"
+      TAILSCALE_IP: "${TAILSCALE_IP:?Set TAILSCALE_IP in .env}"
+    command:
+      - python
+      - -m
+      - uvicorn
+      - bridge:app
+      - --host
+      - 127.0.0.1
+      - --port
+      - "${PORTAL_PORT:-18780}"
+      - --no-proxy-headers
+      - --no-access-log
+    volumes:
+      - "${SECRETS_DIR:-~/.config/agent-secrets}:/private-keys:ro"
+    secrets:
+      - gateway-token
+      - vault-password
+
+  bridge-main-tailnet:
+    image: agent-workspace-portal-bridge
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    cap_drop: *cap_drop
+    security_opt: *sec_opt
+    environment:
+      PORTAL_PORT: "${PORTAL_PORT:-18780}"
+      TAILSCALE_IP: "${TAILSCALE_IP:?Set TAILSCALE_IP in .env}"
+    command:
+      - python
+      - -m
+      - uvicorn
+      - bridge:app
+      - --host
+      - "${TAILSCALE_IP:?Set TAILSCALE_IP in .env}"
+      - --port
+      - "${PORTAL_PORT:-18780}"
+      - --no-proxy-headers
+      - --no-access-log
+    volumes:
+      - "${SECRETS_DIR:-~/.config/agent-secrets}:/private-keys:ro"
+    secrets:
+      - gateway-token
+      - vault-password
+
+secrets:
+  gateway-token:
+    file: ./secrets/gateway-token
+  vault-password:
+    file: ./secrets/vault-password

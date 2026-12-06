@@ -1,0 +1,20 @@
+[Unit]
+Description=Agent Workspace OpenClaw Gateway without Docker group
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+Environment=HOME=/home/<your-user>
+Environment=USER=<your-user>
+Environment=LOGNAME=<your-user>
+Environment=PATH=/home/<your-user>/.local/agent-platform/bin:/home/<your-user>/.local/agent-platform/node/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/home/<your-user>/apps
+ExecStart=/usr/bin/setpriv --reuid=1000 --regid=1000 --clear-groups --no-new-privs /home/<your-user>/.local/agent-platform/bin/openclaw gateway run --bind loopback --port 19131
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

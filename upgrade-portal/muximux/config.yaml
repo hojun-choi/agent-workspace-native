@@ -1,0 +1,82 @@
+server:
+  listen: 127.0.0.1:19140
+  title: Agent Workspace
+  log_level: warn
+  proxy_timeout: 300s
+auth:
+  method: none
+theme:
+  family: default
+  variant: light
+navigation:
+  position: top
+  bar_style: flat
+  show_labels: true
+  show_logo: false
+  show_app_colors: true
+  show_icon_background: false
+  show_splash_on_startup: false
+  dynamic_tab_branding: false
+  show_docker_badge: false
+  hide_sidebar_footer: true
+  max_open_tabs: 4
+health:
+  enabled: false
+icons:
+  dashboard_icons:
+    enabled: false
+    mode: offline
+groups: []
+apps:
+- name: OpenClaw
+  url: http://127.0.0.1:18790/bridge/openclaw/
+  icon:
+    type: lucide
+    name: message-circle
+  color: '#5b63d3'
+  order: 1
+  enabled: true
+  default: true
+  open_mode: iframe
+  proxy: true
+  proxy_headers:
+    X-Workspace-Gateway: ${WORKSPACE_GATEWAY_TOKEN}
+- name: OpenCode
+  url: http://127.0.0.1:18790/bridge/opencode/
+  icon:
+    type: lucide
+    name: code
+  color: '#5b63d3'
+  order: 2
+  enabled: true
+  default: false
+  open_mode: iframe
+  proxy: true
+  proxy_headers:
+    X-Workspace-Gateway: ${WORKSPACE_GATEWAY_TOKEN}
+- name: VS Code
+  url: http://127.0.0.1:18790/bridge/vs-code/
+  icon:
+    type: lucide
+    name: code
+  color: '#5b63d3'
+  order: 3
+  enabled: true
+  default: false
+  open_mode: iframe
+  proxy: true
+  proxy_headers:
+    X-Workspace-Gateway: ${WORKSPACE_GATEWAY_TOKEN}
+- name: Knowledge
+  url: http://127.0.0.1:18790/bridge/webobsidian/
+  icon:
+    type: lucide
+    name: book-open
+  color: '#5b63d3'
+  order: 4
+  enabled: true
+  default: false
+  open_mode: iframe
+  proxy: true
+  proxy_headers:
+    X-Workspace-Gateway: ${WORKSPACE_GATEWAY_TOKEN}

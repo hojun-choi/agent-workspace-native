@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+runtime/
+upgrade-portal/secrets/
+upgrade-portal/muximux/*.log
+opencode.json
+*.bak.*
+__pycache__/
